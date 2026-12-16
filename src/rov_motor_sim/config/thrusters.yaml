@@ -1,0 +1,50 @@
+# motor_sim params. Frame is x forward, y left, z up.
+# Drag/thrust numbers are rough guesses for a small ~11 kg ROV, not measured.
+motor_sim:
+  ros__parameters:
+    update_rate_hz: 100.0
+    cmd_timeout_s: 0.5   # stop motors if cmd_vel goes quiet
+
+    # one entry per thruster, positions/directions are x,y,z
+    thruster_names: [thruster_fr, thruster_fl, thruster_rr, thruster_rl, thruster_vl, thruster_vr]
+    thruster_positions: [ 0.156, -0.111, 0.0,
+                          0.156,  0.111, 0.0,
+                         -0.156, -0.111, 0.0,
+                         -0.156,  0.111, 0.0,
+                          0.0,    0.218, 0.0,
+                          0.0,   -0.218, 0.0]
+    thruster_directions: [0.7071,  0.7071, 0.0,
+                          0.7071, -0.7071, 0.0,
+                          0.7071, -0.7071, 0.0,
+                          0.7071,  0.7071, 0.0,
+                          0.0,     0.0,    1.0,
+                          0.0,     0.0,    1.0]
+
+    # drag = linear*v + quadratic*v*|v|, order: surge sway heave roll pitch yaw
+    linear_damping:    [4.0, 6.0, 5.0, 0.1, 0.1, 0.1]
+    quadratic_damping: [18.0, 21.0, 37.0, 1.5, 1.5, 1.5]
+
+    # thrust = k * rpm * |rpm|
+    max_rpm: 3500.0
+    thrust_coeff_forward: 3.265e-6   # ~40 N at max rpm
+    thrust_coeff_reverse: 2.612e-6   # ~32 N reverse
+
+    motor_min_rpm: 300.0   # ESC deadband
+    rpm_noise_std: 5.0     # speed sensor noise
+    random_seed: -1        # -1 = random
+
+    # ESC firmware speed loop: duty = feedforward + kp*err + ki*integral - kd*d(rpm)/dt
+    pid_kp: 0.0003
+    pid_ki: 0.003
+    pid_kd: 0.0
+    pid_feedforward: true
+    control_rate_hz: 1000.0   # PID rate, faster than update_rate_hz
+    pwm_resolution: 1000      # timer counts for 100% duty
+
+    # motor (roughly a 4S battery + small thruster)
+    battery_voltage: 16.0
+    motor_kv: 300.0           # rpm per volt
+    motor_resistance: 0.08    # ohm
+    motor_max_current: 25.0   # A, ESC current limit
+    rotor_inertia: 0.001      # kg m^2, includes some water
+    prop_torque_coeff: 4.2e-8 # Nm per rpm^2
